@@ -74,3 +74,11 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 目前為 `Beta` 試作版，轉正（移除 `Beta` 標記）前須完成 5 角色黑盒假人驗貨（Persona QA）。
 - 下一步：由「**GH 發布員**」接手單線建倉 `plate-calc`、推送 `main`、啟用 Pages、驗收正式站並投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T18:06:53.575Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/plate-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/plate-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs plate-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
