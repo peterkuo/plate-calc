@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Barbell Plate Calc — instant per-side plate breakdown (kg/lb), visual barbell diagram, warm-up ramp, and reverse plate calculator. Offline, zero ads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Barbell Plate Calc">
+  <meta property="og:description" content="Enter a target weight to see exact plates per side in kg or lb, a visual sleeve diagram, and a warm-up ramp. Offline and ad-free.">
+  <title>Barbell Plate Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appTitle">Barbell Plate Calc</strong>
+        <span class="meta-line" dir="ltr"><small id="version">v001 · Beta</small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <section class="panel hero-panel" aria-labelledby="readoutLabel">
+        <span id="readoutLabel" class="sr-only" data-text="targetLabel">Target weight</span>
+        <div class="readout-row">
+          <div class="total-block">
+            <div class="total-line" dir="ltr">
+              <output id="totalValue" for="targetWeight">100</output>
+              <span id="totalUnit" class="unit-tag">kg</span>
+            </div>
+            <div id="altConversion" class="alt-conversion" dir="ltr">≈ 220.5 lb</div>
+          </div>
+          <div class="unit-switch" role="group" aria-label="Weight unit" data-aria="unitLabel">
+            <button id="unitKg" type="button" class="seg-btn active" data-unit="kg" aria-pressed="true">kg</button>
+            <button id="unitLb" type="button" class="seg-btn" data-unit="lb" aria-pressed="false">lb</button>
+          </div>
+        </div>
+
+        <div id="loadStatus" class="status-line" role="status" aria-live="polite" hidden></div>
+
+        <div class="barbell-stage" dir="ltr">
+          <svg id="barbellSvg" viewBox="0 0 420 176" role="img" aria-label="Barbell sleeve plate diagram" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="breakdown-head">
+          <span class="section-label" data-text="perSideLabel">Per side</span>
+          <span id="perSideTotal" class="side-total" dir="ltr">40 kg</span>
+          <button id="copyLoad" type="button" class="ghost-btn" data-text="copy">Copy</button>
+        </div>
+        <div id="plateChips" class="plate-chips" role="list"></div>
+        <div id="formulaLine" class="formula-line" dir="ltr"></div>
+      </section>
+
+      <section class="panel control-panel" aria-labelledby="controlHeading">
+        <h2 id="controlHeading" class="sr-only" data-text="controlsLabel">Controls</h2>
+        <div class="weight-stepper" dir="ltr">
+          <button id="stepDown" type="button" class="step-btn" aria-label="Decrease weight">−2.5</button>
+          <label class="weight-input-wrap">
+            <span class="sr-only" data-text="targetLabel">Target weight</span>
+            <input id="targetWeight" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100" aria-label="Target weight">
+            <span id="inputUnit" class="input-unit">kg</span>
+          </label>
+          <button id="stepUp" type="button" class="step-btn primary-step" aria-label="Increase weight">+2.5</button>
+        </div>
+
+        <div id="quickChips" class="quick-row" role="group" aria-label="Quick increments"></div>
+
+        <div class="spec-grid">
+          <label class="spec-field">
+            <span class="spec-label" data-text="barbellLabel">Barbell</span>
+            <select id="barSelect" aria-label="Barbell"></select>
+          </label>
+          <label class="spec-field" id="customBarWrap" hidden>
+            <span class="spec-label" data-text="customBarLabel">Custom bar</span>
+            <input id="customBarWeight" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="20" aria-label="Custom bar weight">
+          </label>
+          <label class="spec-field">
+            <span class="spec-label" data-text="collarsLabel">Collars</span>
+            <select id="collarSelect" aria-label="Collars"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel tools-panel" aria-label="Training tools">
+        <div class="tabs-bar" role="tablist" aria-label="Views">
+          <button id="tabWarmup" type="button" role="tab" class="tab-btn active" aria-selected="true" aria-controls="panelWarmup" data-text="tabWarmup">Warm-up</button>
+          <button id="tabReverse" type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="panelReverse" data-text="tabReverse">Reverse</button>
+          <button id="tabInventory" type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="panelInventory" data-text="tabInventory">Plates</button>
+        </div>
+
+        <div id="panelWarmup" role="tabpanel" aria-labelledby="tabWarmup" class="tab-panel">
+          <p class="panel-hint" data-text="warmupHint">Tap any set to preview its plates on the bar.</p>
+          <ul id="warmupList" class="warmup-list"></ul>
+        </div>
+
+        <div id="panelReverse" role="tabpanel" aria-labelledby="tabReverse" class="tab-panel" hidden>
+          <p class="panel-hint" data-text="reverseHint">Tap plates to add one pair at a time.</p>
+          <div id="reversePalette" class="reverse-palette" dir="ltr"></div>
+          <div class="reverse-result">
+            <div class="reverse-total-wrap" dir="ltr">
+              <strong id="reverseTotal">20 kg</strong>
+              <span id="reverseAlt" class="alt-conversion">≈ 44.1 lb</span>
+            </div>
+            <div class="reverse-actions">
+              <button id="reverseUndo" type="button" class="neutral-btn" data-text="undo">Undo</button>
+              <button id="reverseClear" type="button" class="neutral-btn" data-text="clearStack">Clear</button>
+              <button id="reverseApply" type="button" class="accent-btn" data-text="useWeight">Load</button>
+            </div>
+          </div>
+          <div id="reverseStackChips" class="plate-chips reverse-chips"></div>
+        </div>
+
+        <div id="panelInventory" role="tabpanel" aria-labelledby="tabInventory" class="tab-panel" hidden>
+          <p class="panel-hint" data-text="inventoryHint">Toggle sizes or adjust pairs available in your gym.</p>
+          <ul id="inventoryList" class="inventory-list"></ul>
+          <form id="customPlateForm" class="custom-plate-form" autocomplete="off">
+            <label class="sr-only" for="customPlateWeight" data-text="customPlateLabel">Plate weight</label>
+            <input id="customPlateWeight" type="number" min="0.25" max="100" step="0.25" inputmode="decimal" placeholder="0.5" aria-label="Custom plate weight">
+            <button type="submit" class="neutral-btn" data-text="addPlate">Add size</button>
+          </form>
+          <div class="inventory-actions">
+            <button id="resetInventory" type="button" class="neutral-btn" data-text="resetPlates">Reset defaults</button>
+            <button id="exportJson" type="button" class="neutral-btn" data-text="exportJson">Export JSON</button>
+            <label class="neutral-btn file-btn" for="importJsonInput" data-text="importJson">Import JSON</label>
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="sr-only" aria-label="Import JSON backup">
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-controls">
+      <label class="dialog-lang">
+        <span class="sr-only" data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareBtn" type="button" class="accent-btn share-btn" data-text="shareSetup">Share setup</button>
+    </div>
+
+    <div class="help-copy">
+      <p data-text="helpIntro"></p>
+      <p data-text="helpTips"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="plate-calc.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=plate-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+</body>
+</html>
